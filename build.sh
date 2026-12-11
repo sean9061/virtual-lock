@@ -12,6 +12,7 @@ swiftc -O -swift-version 5 -parse-as-library \
   Sources/*.swift -o "$APP/Contents/MacOS/VirtualLock"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 
 if [[ ! -f build/AppIcon.icns ]]; then
   swift scripts/make_icon.swift build/AppIcon.iconset

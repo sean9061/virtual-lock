@@ -10,8 +10,8 @@ enum GestureMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .keys: return "キー入力"
-        case .corners: return "四隅をなぞる"
+        case .keys: return L("Secret keys", "キー入力")
+        case .corners: return L("Corner trace", "四隅をなぞる")
         }
     }
 }
@@ -30,10 +30,10 @@ enum Corner: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .topLeft: return "左上"
-        case .topRight: return "右上"
-        case .bottomRight: return "右下"
-        case .bottomLeft: return "左下"
+        case .topLeft: return L("Top-left", "左上")
+        case .topRight: return L("Top-right", "右上")
+        case .bottomRight: return L("Bottom-right", "右下")
+        case .bottomLeft: return L("Bottom-left", "左下")
         }
     }
 
@@ -163,9 +163,9 @@ final class GuardController: ObservableObject {
         let c = ArmConfig.load()
         switch c.mode {
         case .keys:
-            if c.passphrase.count < 2 { return "解除キーを2文字以上で設定してください" }
+            if c.passphrase.count < 2 { return L("Set a secret key of at least 2 characters", "解除キーを2文字以上で設定してください") }
         case .corners:
-            if c.corners.count < 2 { return "なぞる角を2つ以上設定してください" }
+            if c.corners.count < 2 { return L("Choose at least 2 corners to trace", "なぞる角を2つ以上設定してください") }
         }
         return nil
     }
@@ -179,7 +179,7 @@ final class GuardController: ObservableObject {
         if let err = validationError() { message = err; return }
         guard AXIsProcessTrusted() else {
             accessibilityGranted = false
-            message = "アクセシビリティの許可が必要です"
+            message = L("Accessibility permission is required", "アクセシビリティの許可が必要です")
             requestAccessibility()
             return
         }
@@ -198,7 +198,7 @@ final class GuardController: ObservableObject {
         countdownTimer?.invalidate(); countdownTimer = nil
         stopMonitoring()
         state = .off
-        message = "停止しました"
+        message = L("Stopped", "停止しました")
     }
 
     // MARK: Arming
@@ -219,12 +219,12 @@ final class GuardController: ObservableObject {
         lastCorner = nil
         guard startTap() else {
             state = .off
-            message = "入力の監視を開始できませんでした（アクセシビリティ設定を確認してください）"
+            message = L("Could not start watching input. Check the Accessibility setting.", "入力の監視を開始できませんでした（アクセシビリティ設定を確認してください）")
             return
         }
         if config.keepAwake { acquireAwake() }
         state = .armed
-        message = config.practice ? "練習モードで監視中" : "監視中"
+        message = config.practice ? L("Watching (practice mode)", "練習モードで監視中") : L("Watching", "監視中")
     }
 
     private func startTap() -> Bool {
@@ -264,7 +264,7 @@ final class GuardController: ObservableObject {
         guard !hasSleepAssertion else { return }
         let r = IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
                                             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                            "VirtualLock: 監視中は画面を表示したままにする" as CFString,
+                                            "VirtualLock: keep the display on while armed" as CFString,
                                             &sleepAssertion)
         hasSleepAssertion = (r == kIOReturnSuccess)
     }
@@ -290,21 +290,21 @@ final class GuardController: ObservableObject {
             if config.mode == .keys {
                 handleKey(event)
             } else {
-                trigger("キー入力")
+                trigger(L("Key press", "キー入力"))
             }
         case .mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
             if config.mode == .keys {
                 let dx = event.getDoubleValueField(.mouseEventDeltaX)
                 let dy = event.getDoubleValueField(.mouseEventDeltaY)
                 movedDistance += (dx * dx + dy * dy).squareRoot()
-                if movedDistance > config.tolerance { trigger("マウス／トラックパッド操作") }
+                if movedDistance > config.tolerance { trigger(L("Mouse / trackpad", "マウス／トラックパッド操作")) }
             } else {
                 handleMove(event.location)
             }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
-            trigger("クリック")
+            trigger(L("Click", "クリック"))
         case .scrollWheel:
-            trigger("スクロール")
+            trigger(L("Scroll", "スクロール"))
         default:
             // keyUp / flagsChanged / mouseUp / トラックパッドのジェスチャー系などは握りつぶすだけ
             break
@@ -317,20 +317,20 @@ final class GuardController: ObservableObject {
         guard state == .armed else { return }
         state = .verifying
         gestureTimer = Timer.scheduledTimer(withTimeInterval: config.timeout, repeats: false) { _ in
-            MainActor.assumeIsolated { GuardController.shared.trigger("時間切れ") }
+            MainActor.assumeIsolated { GuardController.shared.trigger(L("Timed out", "時間切れ")) }
         }
     }
 
     private func handleKey(_ event: CGEvent) {
         if event.getIntegerValueField(.keyboardEventAutorepeat) != 0 {
-            trigger("キー入力（長押し）"); return
+            trigger(L("Key held down", "キー入力（長押し）")); return
         }
         guard progress < config.passphrase.count else { return }
         let expected = config.passphrase[progress]
         let keyCode = Int(event.getIntegerValueField(.keyboardEventKeycode))
         let typed = Self.characters(of: event).lowercased()
         let matches = typed == String(expected) || KeyMap.character(for: keyCode) == expected
-        guard matches else { trigger("キー入力"); return }
+        guard matches else { trigger(L("Key press", "キー入力")); return }
         beginVerifyingIfNeeded()
         progress += 1
         if progress >= config.passphrase.count { succeed() }
@@ -340,7 +340,7 @@ final class GuardController: ObservableObject {
         beginVerifyingIfNeeded()
         guard let corner = Self.corner(at: point), corner != lastCorner else { return }
         guard progress < config.corners.count, corner == config.corners[progress] else {
-            trigger("違う角に触れた"); return
+            trigger(L("Wrong corner", "違う角に触れた")); return
         }
         lastCorner = corner
         progress += 1
@@ -352,7 +352,7 @@ final class GuardController: ObservableObject {
     private func succeed() {
         stopMonitoring()
         state = .off
-        message = "解除しました（\(Self.timeString(Date()))）"
+        message = L("Unlocked (\(Self.timeString(Date())))", "解除しました（\(Self.timeString(Date()))）")
         if config.sound { NSSound(named: "Glass")?.play() }
     }
 
@@ -364,11 +364,11 @@ final class GuardController: ObservableObject {
         records.insert(LockRecord(date: Date(), reason: reason, practice: config.practice), at: 0)
         if records.count > 20 { records.removeLast(records.count - 20) }
         if config.practice {
-            message = "練習：ロック判定（\(reason)）"
+            message = L("Practice: would have locked (\(reason))", "練習：ロック判定（\(reason)）")
             if config.sound { NSSound(named: "Basso")?.play() }
             NSApp.activate(ignoringOtherApps: true)
         } else {
-            message = "ロックしました（\(reason)）"
+            message = L("Locked (\(reason))", "ロックしました（\(reason)）")
             DispatchQueue.main.async { ScreenLocker.lock() }
         }
     }

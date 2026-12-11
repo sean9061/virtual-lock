@@ -36,11 +36,11 @@ struct ContentView: View {
             if !guardian.accessibilityGranted {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    Text("入力の監視には「アクセシビリティ」の許可が必要です")
+                    Text(L("VirtualLock needs Accessibility permission to watch input", "入力の監視には「アクセシビリティ」の許可が必要です"))
                         .font(.caption)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("許可する") { guardian.requestAccessibility() }
+                    Button(L("Allow", "許可する")) { guardian.requestAccessibility() }
                         .controlSize(.small)
                 }
                 .padding(10)
@@ -103,10 +103,10 @@ struct ContentView: View {
 
     private var statusText: String {
         switch guardian.state {
-        case .off: return "停止中"
-        case .countdown(let n): return "\(n) 秒後に監視を開始"
-        case .armed: return practice ? "監視中（練習モード）" : "監視中"
-        case .verifying: return "解除ジェスチャーを確認中…"
+        case .off: return L("Off", "停止中")
+        case .countdown(let n): return L("Starting in \(n) s", "\(n) 秒後に監視を開始")
+        case .armed: return practice ? L("Watching (practice mode)", "監視中（練習モード）") : L("Watching", "監視中")
+        case .verifying: return L("Checking unlock gesture…", "解除ジェスチャーを確認中…")
         }
     }
 
@@ -114,13 +114,13 @@ struct ContentView: View {
         switch guardian.state {
         case .off:
             if let err = guardian.validationError() { return err }
-            return guardian.message.isEmpty ? "ボタンを押すと、猶予時間のあと監視を始めます" : guardian.message
+            return guardian.message.isEmpty ? L("Press the button to start watching after a short countdown", "ボタンを押すと、猶予時間のあと監視を始めます") : guardian.message
         case .countdown:
-            return "手を離してください。もう一度押すと取り消します"
+            return L("Take your hands off. Press again to cancel.", "手を離してください。もう一度押すと取り消します")
         case .armed, .verifying:
             return mode == .keys
-                ? "解除キーを入力すると停止します。それ以外の操作でロックします"
-                : "設定した順に画面の角へカーソルを動かすと停止します"
+                ? L("Type your secret key to stop. Any other input locks the screen.", "解除キーを入力すると停止します。それ以外の操作でロックします")
+                : L("Move the pointer to the corners in your order to stop. Any other input locks the screen.", "設定した順に画面の角へカーソルを動かすと停止します")
         }
     }
 
@@ -128,8 +128,8 @@ struct ContentView: View {
 
     private var settings: some View {
         Form {
-            Section("解除ジェスチャー") {
-                Picker("方式", selection: $modeRaw) {
+            Section(L("Unlock gesture", "解除ジェスチャー")) {
+                Picker(L("Type", "方式"), selection: $modeRaw) {
                     ForEach(GestureMode.allCases) { Text($0.label).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
@@ -138,9 +138,9 @@ struct ContentView: View {
                     HStack {
                         Group {
                             if showPass {
-                                TextField("解除キー", text: $passphrase, prompt: Text("例: open123"))
+                                TextField(L("Secret key", "解除キー"), text: $passphrase, prompt: Text(L("e.g. open123", "例: open123")))
                             } else {
-                                SecureField("解除キー", text: $passphrase, prompt: Text("例: open123"))
+                                SecureField(L("Secret key", "解除キー"), text: $passphrase, prompt: Text(L("e.g. open123", "例: open123")))
                             }
                         }
                         .onChange(of: passphrase) { _, new in
@@ -152,10 +152,10 @@ struct ContentView: View {
                         }
                         .buttonStyle(.borderless)
                     }
-                    Text("英数字のみ。大文字小文字は区別しません")
+                    Text(L("Letters and digits only. Not case-sensitive.", "英数字のみ。大文字小文字は区別しません"))
                         .font(.caption).foregroundStyle(.secondary)
                     HStack {
-                        Text("マウスの揺れ許容")
+                        Text(L("Mouse tolerance", "マウスの揺れ許容"))
                         Slider(value: $tolerance, in: 0...200, step: 10)
                         Text("\(Int(tolerance))px").monospacedDigit().frame(width: 44, alignment: .trailing)
                     }
@@ -163,33 +163,33 @@ struct ContentView: View {
                     cornerEditor
                 }
 
-                LabeledContent("入力の制限時間") {
+                LabeledContent(L("Time limit", "入力の制限時間")) {
                     HStack {
-                        Text("\(Int(timeout)) 秒").monospacedDigit()
+                        Text(L("\(Int(timeout)) s", "\(Int(timeout)) 秒")).monospacedDigit()
                         Stepper("", value: $timeout, in: 2...30, step: 1).labelsHidden()
                     }
                 }
             }
 
-            Section("動作") {
-                LabeledContent("開始までの猶予") {
+            Section(L("Behavior", "動作")) {
+                LabeledContent(L("Countdown", "開始までの猶予")) {
                     HStack {
-                        Text("\(grace) 秒").monospacedDigit()
+                        Text(L("\(grace) s", "\(grace) 秒")).monospacedDigit()
                         Stepper("", value: $grace, in: 0...30).labelsHidden()
                     }
                 }
-                Toggle("監視中は画面をスリープさせない", isOn: $keepAwake)
-                Toggle("解除・判定時に音を鳴らす", isOn: $sound)
-                Toggle("練習モード（ロックせず判定だけ）", isOn: $practice)
+                Toggle(L("Keep display awake while armed", "監視中は画面をスリープさせない"), isOn: $keepAwake)
+                Toggle(L("Play sounds", "解除・判定時に音を鳴らす"), isOn: $sound)
+                Toggle(L("Practice mode (don't actually lock)", "練習モード（ロックせず判定だけ）"), isOn: $practice)
             }
 
             if !guardian.records.isEmpty {
-                Section("ロック履歴") {
+                Section(L("Lock history", "ロック履歴")) {
                     ForEach(guardian.records.prefix(5)) { r in
                         HStack {
                             Text(GuardController.timeString(r.date)).monospacedDigit()
                             Spacer()
-                            Text(r.practice ? "練習・\(r.reason)" : r.reason)
+                            Text(r.practice ? L("Practice · \(r.reason)", "練習・\(r.reason)") : r.reason)
                                 .foregroundStyle(.secondary)
                         }
                         .font(.caption)
@@ -216,12 +216,12 @@ struct ContentView: View {
             .frame(width: 150, height: 104)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(corners.isEmpty ? "角をクリックして順番を登録" : corners.map(\.name).joined(separator: " → "))
+                Text(corners.isEmpty ? L("Click the corners in order", "角をクリックして順番を登録") : corners.map(\.name).joined(separator: " → "))
                     .font(.system(size: 13, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text("同じ角を続けて使うことはできません")
+                Text(L("The same corner can't be used twice in a row", "同じ角を続けて使うことはできません"))
                     .font(.caption).foregroundStyle(.secondary)
-                Button("リセット") { cornersRaw = "" }
+                Button(L("Reset", "リセット")) { cornersRaw = "" }
                     .controlSize(.small)
             }
         }
