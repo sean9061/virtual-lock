@@ -5,7 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct FlexLockApp: App {
+struct VirtualLockApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     init() {
@@ -13,7 +13,7 @@ struct FlexLockApp: App {
     }
 
     var body: some Scene {
-        Window("FlexLock", id: "main") {
+        Window("VirtualLock", id: "main") {
             ContentView()
                 .environmentObject(GuardController.shared)
         }

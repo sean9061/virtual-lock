@@ -1,15 +1,15 @@
 #!/bin/zsh
-# FlexLock.app をビルドする。 ./build.sh install で /Applications にもコピーする。
+# VirtualLock.app をビルドする。 ./build.sh install で /Applications にもコピーする。
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP=build/FlexLock.app
+APP=build/VirtualLock.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 swiftc -O -swift-version 5 -parse-as-library \
   -target "$(uname -m)-apple-macos14.0" \
-  Sources/*.swift -o "$APP/Contents/MacOS/FlexLock"
+  Sources/*.swift -o "$APP/Contents/MacOS/VirtualLock"
 
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
@@ -25,8 +25,8 @@ codesign --force --deep --options runtime --sign "${IDENTITY:--}" "$APP"
 echo "built: $APP (signed with ${IDENTITY:-ad-hoc})"
 
 if [[ "${1:-}" == "install" ]]; then
-  pkill -x FlexLock 2>/dev/null || true
-  rm -rf /Applications/FlexLock.app
+  pkill -x VirtualLock 2>/dev/null || true
+  rm -rf /Applications/VirtualLock.app
   cp -R "$APP" /Applications/
-  echo "installed: /Applications/FlexLock.app"
+  echo "installed: /Applications/VirtualLock.app"
 fi

@@ -264,7 +264,7 @@ final class GuardController: ObservableObject {
         guard !hasSleepAssertion else { return }
         let r = IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
                                             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                            "FlexLock: 監視中は画面を表示したままにする" as CFString,
+                                            "VirtualLock: 監視中は画面を表示したままにする" as CFString,
                                             &sleepAssertion)
         hasSleepAssertion = (r == kIOReturnSuccess)
     }
