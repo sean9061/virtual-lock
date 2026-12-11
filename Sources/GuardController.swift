@@ -135,6 +135,16 @@ final class GuardController: ObservableObject {
     private var lastCorner: Corner?
 
     private init() {
+        #if SCREENSHOTS
+        // README 用の撮影ビルド専用（scripts/screenshots.sh）。入力の監視は行わず、表示だけを再現する。
+        accessibilityGranted = true
+        switch UserDefaults.standard.string(forKey: "ScreenshotState") {
+        case "armed": state = .armed
+        case "countdown": state = .countdown(3)
+        default: break
+        }
+        return
+        #endif
         trustPoller = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { _ in
             MainActor.assumeIsolated {
                 let t = AXIsProcessTrusted()

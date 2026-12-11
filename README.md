@@ -4,7 +4,7 @@
 
 A tiny macOS app that locks your screen the moment someone touches your Mac — unless they know your secret gesture.
 
-<img src="docs/screenshot-en.png" width="360" alt="VirtualLock main window">
+<img src="docs/screenshot-en.png" width="760" alt="VirtualLock main window">
 
 ## Why
 

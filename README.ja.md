@@ -4,7 +4,7 @@
 
 Mac を開いたまま離席するときに使う、小さな macOS アプリです。離席中に誰かが触ると、すぐに画面をロックします。自分で決めた「解除ジェスチャー」をすれば、ロックせずにそのまま作業に戻れます。
 
-<img src="docs/screenshot-ja.png" width="360" alt="VirtualLock のメインウィンドウ">
+<img src="docs/screenshot-ja.png" width="760" alt="VirtualLock のメインウィンドウ">
 
 ## こんなときに
 
