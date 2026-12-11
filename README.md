@@ -4,7 +4,7 @@
 
 A tiny macOS app that locks your screen the moment someone touches your Mac — unless they know your secret gesture.
 
-<img src="docs/screenshot.png" width="360" alt="VirtualLock main window">
+<img src="docs/screenshot-en.png" width="360" alt="VirtualLock main window">
 
 ## Why
 
@@ -22,6 +22,7 @@ VirtualLock keeps the screen on and unlocked, but watches for input. If anyone p
 - **Keeps the display awake** while armed, so whatever is on screen stays visible.
 - **Practice mode** checks your gesture without locking the screen.
 - **Lock history** shows when and why the screen was locked.
+- **English and Japanese UI.** The app follows your macOS language setting.
 
 ## Requirements
 
@@ -43,7 +44,7 @@ cd virtual-lock
 
 VirtualLock needs **Accessibility** access to watch and block input.
 
-1. Open VirtualLock and click **許可する** (Allow).
+1. Open VirtualLock and click **Allow**.
 2. In **System Settings › Privacy & Security › Accessibility**, turn VirtualLock on.
 
 ## Usage
@@ -79,7 +80,6 @@ Anything else locks the screen. This includes a wrong key, a click, a scroll, mo
 
 ## Limitations
 
-- **The UI is Japanese only** for now.
 - **Secure input:** while a password field has focus, macOS hides keystrokes from all apps, including VirtualLock. Do not arm VirtualLock while a password field is focused.
 - **It does not replace a real lock.** It cannot react to someone closing the lid, pressing the power button, or forcing a restart.
 - The secret code is stored as plain text in the app's preferences (`~/Library/Preferences/io.github.sean9061.VirtualLock.plist`). Do not reuse a real password.
